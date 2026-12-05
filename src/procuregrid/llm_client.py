@@ -22,7 +22,7 @@ try:
 except ImportError:
     _openai_available = False
 
-MODEL = os.getenv("PROCUREGRID_MODEL", "gpt-4o-mini")
+MODEL = os.getenv("GRID_P_MODEL", "gpt-4o-mini")
 _client: "OpenAI | None" = None
 
 

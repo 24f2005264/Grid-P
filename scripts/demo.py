@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-ProcureGrid Demo Script — Project Alpha 480V Switchgear Package
+Grid-P Demo Script — Project Alpha 480V Switchgear Package
 5-minute walkthrough matching the blueprint demo sequence.
 
 Usage:
@@ -238,7 +238,7 @@ def demo_full_package():
     p(f"  Total latency: {elapsed:.2f}s")
     p()
     warn("HUMAN DECISION REQUIRED.")
-    warn("ProcureGrid never makes an award decision. All procurement actions require human approval.")
+    warn("Grid-P never makes an award decision. All procurement actions require human approval.")
 
 
 def main():
@@ -251,7 +251,7 @@ def main():
 
     p()
     p(SEP)
-    p("  ProcureGrid — Multi-Agent Procurement Review Platform")
+    p("  Grid-P — Multi-Agent Procurement Review Platform")
     p("  V1: Deterministic rules + LLM extraction | Project Alpha Demo")
     p("  *** ALL VENDOR DATA IS SYNTHETIC / FICTIONAL ***")
     p(SEP)

@@ -1,9 +1,9 @@
-# ProcureGrid
+# Grid-P
 
 **Multi-agent construction procurement review platform.**  
 Built for the Kaya AI Grand Challenge — Track 03: Vertical Agents.
 
-> ProcureGrid helps procurement teams compare bids, verify submittals, and spot delivery risks using traceable evidence — so every recommendation is inspectable and uncertain conclusions are sent to a person instead of guessed.
+> Grid-P helps procurement teams compare bids, verify submittals, and spot delivery risks using traceable evidence — so every recommendation is inspectable and uncertain conclusions are sent to a person instead of guessed.
 
 ---
 
@@ -59,7 +59,7 @@ POST /review-package
 ```bash
 # 1. Clone and install
 git clone <repo>
-cd procuregrid
+cd grid_p
 pip install -e ".[dev]" --break-system-packages   # or: pip install fastapi uvicorn pydantic openai rich typer
 
 # 2. Configure (optional — LLM for extraction gaps)
@@ -67,7 +67,7 @@ cp .env.example .env
 # edit .env: add OPENAI_API_KEY if desired
 
 # 3. Run the API
-uvicorn procuregrid.api:app --reload --port 8000
+uvicorn grid_p.api:app --reload --port 8000
 
 # 4. Run the demo
 python scripts/demo.py
@@ -103,7 +103,7 @@ curl -X POST http://localhost:8000/review-package \
 
 ## MCP Usage (for Amber)
 
-ProcureGrid exposes 6 MCP tools:
+Grid-P exposes 6 MCP tools:
 
 ```json
 {
@@ -120,7 +120,7 @@ ProcureGrid exposes 6 MCP tools:
 
 Start the MCP server:
 ```bash
-python -m procuregrid.mcp_server
+python -m grid_p.mcp_server
 ```
 
 Example MCP tool call:
@@ -252,8 +252,8 @@ Tested on: Python 3.11, FastAPI 0.111, Pydantic v2, SQLite.
 ## Repository layout
 
 ```
-procuregrid/
-├── src/procuregrid/
+grid_p/
+├── src/grid_p/
 │   ├── api.py                 # FastAPI endpoints
 │   ├── mcp_server.py          # MCP server (Amber-callable)
 │   ├── schemas.py             # Pydantic v2 models

@@ -1,5 +1,5 @@
 """
-ProcureGrid REST API.
+Grid-P REST API.
 
 Runs on Starlette (available) with a FastAPI-compatible interface.
 To use FastAPI instead: pip install fastapi and change the import at the top.

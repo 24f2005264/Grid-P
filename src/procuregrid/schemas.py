@@ -1,5 +1,5 @@
 """
-ProcureGrid — Pydantic v2 schemas.
+Grid-P — Pydantic v2 schemas.
 All agent outputs share a common contract; each specialist adds typed extras.
 """
 from __future__ import annotations

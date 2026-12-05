@@ -1,5 +1,5 @@
 """
-MCP Server — ProcureGrid specialists exposed as MCP tools.
+MCP Server — Grid-P specialists exposed as MCP tools.
 Amber (or any MCP client) can call these tools directly.
 Each tool validates inputs, runs the specialist, and returns structured JSON.
 
@@ -44,7 +44,7 @@ from .specialists.spec_checker import run_spec_check
 from .state_store import get_job, init_db, upsert_job
 from .workflow import run_package_review
 
-server = Server("procuregrid")
+server = Server("grid-p")
 
 TOOL_DEFINITIONS = [
     {

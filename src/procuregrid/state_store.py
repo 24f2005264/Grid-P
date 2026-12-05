@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-DB_PATH = Path(__file__).parent.parent.parent / "data" / "procuregrid.db"
+DB_PATH = Path(__file__).parent.parent.parent / "data" / "grid_p.db"
 _lock = threading.Lock()
 
 
