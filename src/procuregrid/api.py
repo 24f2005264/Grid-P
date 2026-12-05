@@ -18,8 +18,10 @@ Endpoints:
 """
 from __future__ import annotations
 
+import io
 import json
 import traceback
+import uuid
 from datetime import date
 from typing import Any
 
@@ -149,7 +151,7 @@ table.matrix td{padding:7px 10px;border-bottom:1px solid #0f1117}
     <button onclick="show('risk')">⏱ Delivery Risk</button>
     <button onclick="show('pkg')">📦 Full Package</button>
     <div class="nav-section">Tools</div>
-    <button onclick="show('register')">📄 Register Source</button>
+    <button onclick="show('upload')">📤 Upload Document</button>
   </nav>
   <main>
 
@@ -246,25 +248,25 @@ table.matrix td{padding:7px 10px;border-bottom:1px solid #0f1117}
       <div id="pkg-result"></div>
     </div>
 
-    <!-- REGISTER PANEL -->
-    <div id="panel-register" class="panel">
-      <h2>Register Document Source</h2>
-      <p class="desc">Upload your own document text to analyze with Grid-P agents.</p>
+    <!-- UPLOAD PANEL -->
+    <div id="panel-upload" class="panel">
+      <h2>Upload Document</h2>
+      <p class="desc">Upload a PDF, Word (.docx), or text file — Grid-P reads it automatically and registers it for analysis.</p>
+
       <div class="card">
+        <div id="dropzone" onclick="document.getElementById('file-input').click()"
+          style="border:2px dashed #334155;border-radius:10px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px">
+          <div style="font-size:2.5rem;margin-bottom:8px">📂</div>
+          <div style="color:#94a3b8;font-size:14px">Click to choose file or drag & drop here</div>
+          <div style="color:#475569;font-size:12px;margin-top:4px">PDF, DOCX, or TXT</div>
+          <div id="file-name" style="color:#38bdf8;margin-top:10px;font-size:13px"></div>
+        </div>
+        <input id="file-input" type="file" accept=".pdf,.docx,.txt" style="display:none" onchange="onFileChosen(this)"/>
+
         <div class="row">
           <div>
-            <label>Source ID (unique name)</label>
-            <input id="reg-sid" placeholder="my_bid_1"/>
-          </div>
-          <div>
-            <label>Vendor / Author Name</label>
-            <input id="reg-vendor" placeholder="Vendor Co."/>
-          </div>
-        </div>
-        <div class="row" style="margin-top:0">
-          <div>
-            <label>Source Type</label>
-            <select id="reg-type">
+            <label>Document Type</label>
+            <select id="up-type">
               <option value="bid">Bid</option>
               <option value="specification">Specification</option>
               <option value="submittal">Submittal</option>
@@ -273,17 +275,40 @@ table.matrix td{padding:7px 10px;border-bottom:1px solid #0f1117}
             </select>
           </div>
           <div>
-            <label>Job ID</label>
-            <input id="reg-job" value="demo_job"/>
+            <label>Vendor / Author Name <span style="color:#475569">(optional)</span></label>
+            <input id="up-vendor" placeholder="Auto-detected from filename"/>
           </div>
         </div>
-        <label>Document Text</label>
-        <textarea id="reg-content" style="min-height:160px" placeholder="Paste the full document text here..."></textarea>
+        <div class="row" style="margin-top:0">
+          <div>
+            <label>Job ID</label>
+            <input id="up-job" value="my_job"/>
+          </div>
+          <div>
+            <label>Source ID <span style="color:#475569">(optional, auto-generated)</span></label>
+            <input id="up-sid" placeholder="e.g. bid_vendor_a"/>
+          </div>
+        </div>
         <div style="margin-top:16px">
-          <button class="btn btn-primary" onclick="runRegister()"><span id="reg-spin" class="spinner"></span>Register Source</button>
+          <button class="btn btn-primary" id="up-btn" onclick="runUpload()" disabled>
+            <span id="up-spin" class="spinner"></span>Upload & Register
+          </button>
         </div>
       </div>
-      <div id="reg-result"></div>
+
+      <div id="up-result"></div>
+
+      <!-- After upload: quick-run panel -->
+      <div id="up-actions" style="display:none">
+        <div class="section-title">What do you want to do with this document?</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-secondary" onclick="quickBid()">📊 Compare Bids</button>
+          <button class="btn btn-secondary" onclick="quickSpec()">✅ Check Submittal</button>
+          <button class="btn btn-secondary" onclick="quickRisk()">⏱ Delivery Risk</button>
+          <button class="btn btn-green" onclick="quickFull()">📦 Full Package Review</button>
+        </div>
+        <div id="up-quick-result"></div>
+      </div>
     </div>
 
   </main>
@@ -541,26 +566,182 @@ function renderPackage(r) {
     <div class="section-title">All Findings</div>${findings(allFindings)}`;
 }
 
-// ── REGISTER ──
-async function runRegister() {
-  spin('reg-spin', true);
+// ── UPLOAD ──
+let _uploadedSid = null;
+let _uploadedJob = null;
+let _chosenFile = null;
+
+function onFileChosen(input) {
+  _chosenFile = input.files[0];
+  if (_chosenFile) {
+    document.getElementById('file-name').textContent = '📄 ' + _chosenFile.name;
+    document.getElementById('dropzone').style.borderColor = '#38bdf8';
+    document.getElementById('up-btn').disabled = false;
+  }
+}
+
+// drag & drop
+document.addEventListener('DOMContentLoaded', () => {
+  const dz = document.getElementById('dropzone');
+  if (!dz) return;
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.borderColor='#38bdf8'; dz.style.background='#0d1f35'; });
+  dz.addEventListener('dragleave', () => { dz.style.borderColor='#334155'; dz.style.background=''; });
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.style.borderColor='#334155'; dz.style.background='';
+    const f = e.dataTransfer.files[0];
+    if (f) { _chosenFile = f; document.getElementById('file-name').textContent = '📄 ' + f.name; document.getElementById('up-btn').disabled = false; }
+  });
+});
+
+async function runUpload() {
+  if (!_chosenFile) return;
+  spin('up-spin', true);
+  document.getElementById('up-result').innerHTML = '<div class="alert alert-warn">⏳ Reading document...</div>';
+  document.getElementById('up-actions').style.display = 'none';
   try {
-    const r = await api('POST', '/register-source', {
-      source_id: document.getElementById('reg-sid').value.trim(),
-      job_id: document.getElementById('reg-job').value.trim(),
-      source_type: document.getElementById('reg-type').value,
-      vendor_name: document.getElementById('reg-vendor').value.trim(),
-      content: document.getElementById('reg-content').value
+    const fd = new FormData();
+    fd.append('file', _chosenFile);
+    fd.append('job_id', document.getElementById('up-job').value.trim() || 'my_job');
+    fd.append('source_type', document.getElementById('up-type').value);
+    fd.append('vendor_name', document.getElementById('up-vendor').value.trim());
+    fd.append('source_id', document.getElementById('up-sid').value.trim());
+    const r = await fetch('/upload-document', { method: 'POST', body: fd }).then(x => x.json());
+    if (r.error) { showErr('up-result', r.error); }
+    else {
+      _uploadedSid = r.source_id;
+      _uploadedJob = document.getElementById('up-job').value.trim() || 'my_job';
+      document.getElementById('up-result').innerHTML = `
+        <div class="alert alert-ok">✅ Registered as <strong>${r.source_id}</strong> (${r.source_type})</div>
+        <div class="card" style="margin-top:12px">
+          <div style="font-size:12px;color:#64748b;margin-bottom:6px">📄 ${r.filename} · ${r.char_count.toLocaleString()} characters extracted</div>
+          <div style="font-size:12px;color:#94a3b8;font-family:monospace;white-space:pre-wrap">${r.preview}…</div>
+        </div>`;
+      document.getElementById('up-actions').style.display = 'block';
+    }
+  } catch(e) { showErr('up-result', String(e)); }
+  spin('up-spin', false);
+}
+
+async function quickBid() {
+  spin('up-spin', true);
+  document.getElementById('up-quick-result').innerHTML = '<div class="alert alert-warn">⏳ Running Bid Comparison...</div>';
+  try {
+    const r = await api('POST', '/level-bids', { job_id: _uploadedJob, bid_source_ids: [_uploadedSid] });
+    document.getElementById('up-quick-result').innerHTML = `<div class="result-box">${renderBid(r)}</div>`;
+  } catch(e) { showErr('up-quick-result', String(e)); }
+  spin('up-spin', false);
+}
+
+async function quickSpec() {
+  spin('up-spin', true);
+  document.getElementById('up-quick-result').innerHTML = '<div class="alert alert-warn">⏳ Running Spec Check...</div>';
+  try {
+    const r = await api('POST', '/check-submittal', { job_id: _uploadedJob, spec_source_id: _uploadedSid, submittal_source_ids: [] });
+    document.getElementById('up-quick-result').innerHTML = `<div class="result-box">${renderSpec(r)}</div>`;
+  } catch(e) { showErr('up-quick-result', String(e)); }
+  spin('up-spin', false);
+}
+
+async function quickRisk() {
+  spin('up-spin', true);
+  document.getElementById('up-quick-result').innerHTML = '<div class="alert alert-warn">⏳ Running Delivery Risk...</div>';
+  try {
+    const r = await api('POST', '/assess-delivery-risk', { bid_source_ids: [_uploadedSid], po_log_source_ids: [], schedule_source_ids: [] });
+    document.getElementById('up-quick-result').innerHTML = `<div class="result-box">${renderRisk(r)}</div>`;
+  } catch(e) { showErr('up-quick-result', String(e)); }
+  spin('up-spin', false);
+}
+
+async function quickFull() {
+  spin('up-spin', true);
+  document.getElementById('up-quick-result').innerHTML = '<div class="alert alert-warn">⏳ Running Full Package Review...</div>';
+  try {
+    const r = await api('POST', '/review-package', {
+      job_id: _uploadedJob,
+      goal: 'Review uploaded procurement document',
+      source_ids: [_uploadedSid]
     });
-    if (r.error) { showErr('reg-result', r.error); }
-    else { document.getElementById('reg-result').innerHTML = `<div class="alert alert-ok">✅ Source registered: <strong>${r.source_id}</strong> (${r.source_type})</div>`; }
-  } catch(e) { showErr('reg-result', String(e)); }
-  spin('reg-spin', false);
+    document.getElementById('up-quick-result').innerHTML = `<div class="result-box">${renderPackage(r)}</div>`;
+  } catch(e) { showErr('up-quick-result', String(e)); }
+  spin('up-spin', false);
 }
 </script>
 </body>
 </html>"""
     return HTMLResponse(html)
+
+
+def _extract_text(filename: str, data: bytes) -> str:
+    """Extract plain text from PDF or DOCX bytes."""
+    name = filename.lower()
+    if name.endswith(".pdf"):
+        try:
+            import pypdf
+            reader = pypdf.PdfReader(io.BytesIO(data))
+            return "\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception as e:
+            return f"[PDF extraction error: {e}]"
+    elif name.endswith(".docx"):
+        try:
+            import docx
+            doc = docx.Document(io.BytesIO(data))
+            return "\n".join(p.text for p in doc.paragraphs)
+        except Exception as e:
+            return f"[DOCX extraction error: {e}]"
+    else:
+        # treat as plain text
+        return data.decode("utf-8", errors="replace")
+
+
+async def upload_document(request: Request):
+    """POST /upload-document — upload a file, auto-extract text, register as source."""
+    try:
+        form = await request.form()
+        file = form.get("file")
+        job_id = form.get("job_id", "upload_job")
+        source_type = form.get("source_type", "bid")
+        vendor_name = form.get("vendor_name", "")
+        source_id = form.get("source_id", "")
+
+        if file is None:
+            return _err("No file uploaded. Send a multipart form with field 'file'.")
+
+        filename = getattr(file, "filename", "upload.txt") or "upload.txt"
+        data = await file.read()
+
+        if not source_id:
+            source_id = f"{source_type}_{uuid.uuid4().hex[:8]}"
+
+        text = _extract_text(filename, data)
+        if not text.strip():
+            return _err("Could not extract text from file. Make sure it's a readable PDF, DOCX, or TXT.")
+
+        # Auto-detect vendor name from first 300 chars if not provided
+        if not vendor_name:
+            vendor_name = filename.rsplit(".", 1)[0].replace("_", " ").replace("-", " ").title()
+
+        try:
+            stype = SourceType(source_type)
+        except ValueError:
+            stype = SourceType.bid
+
+        rec = register_text_source(
+            source_id=source_id,
+            job_id=job_id,
+            text=text,
+            source_type=stype,
+            vendor_name=vendor_name,
+        )
+        return _json({
+            "source_id": rec.source_id,
+            "source_type": rec.source_type.value,
+            "vendor_name": vendor_name,
+            "filename": filename,
+            "char_count": len(text),
+            "preview": text[:300].strip(),
+        })
+    except Exception as exc:
+        return _err(f"Upload failed: {exc}")
 
 
 def _json(data: Any, status: int = 200) -> JSONResponse:
@@ -743,6 +924,7 @@ routes = [
     Route("/check-submittal", check_submittal, methods=["POST"]),
     Route("/assess-delivery-risk", assess_delivery_risk, methods=["POST"]),
     Route("/", homepage, methods=["GET"]),
+    Route("/upload-document", upload_document, methods=["POST"]),
     Route("/review-package", review_package, methods=["POST"]),
     Route("/jobs/{job_id}", get_job_status, methods=["GET"]),
     Route("/jobs/{job_id}/events", get_job_events, methods=["GET"]),
