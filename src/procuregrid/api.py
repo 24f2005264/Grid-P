@@ -60,6 +60,56 @@ from .workflow import run_package_review
 DEMO_SOURCE_IDS = {"spec_01", "bid_a", "bid_b", "bid_c", "submittal_a", "po_log", "schedule_01"}
 
 
+async def homepage(request: Request):
+    from starlette.responses import HTMLResponse
+    html = """<!DOCTYPE html>
+<html>
+<head>
+  <title>Grid-P</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 60px auto; padding: 0 20px; background: #0f1117; color: #e2e8f0; }
+    h1 { font-size: 2rem; margin-bottom: 4px; }
+    p.sub { color: #94a3b8; margin-top: 0; }
+    .badge { display: inline-block; background: #22c55e; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; vertical-align: middle; margin-left: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+    th { text-align: left; color: #64748b; font-size: 12px; text-transform: uppercase; padding: 6px 10px; border-bottom: 1px solid #1e293b; }
+    td { padding: 10px 10px; border-bottom: 1px solid #1e293b; font-size: 14px; }
+    td:first-child { font-family: monospace; color: #7dd3fc; white-space: nowrap; }
+    td:nth-child(2) { color: #94a3b8; font-size: 12px; width: 60px; }
+    a { color: #38bdf8; text-decoration: none; }
+    .try { background: #1e293b; border-radius: 8px; padding: 16px 20px; margin-top: 32px; }
+    .try code { font-size: 13px; color: #86efac; display: block; margin-top: 8px; }
+    h3 { margin-bottom: 6px; font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h1>Grid-P <span class="badge">v1.0</span></h1>
+  <p class="sub">Multi-Agent Construction Procurement Review Platform</p>
+
+  <table>
+    <tr><th>Endpoint</th><th>Method</th><th>Description</th></tr>
+    <tr><td><a href="/health">/health</a></td><td>GET</td><td>Health check</td></tr>
+    <tr><td>/load-demo-data/{job_id}</td><td>POST</td><td>Load Project Alpha synthetic demo data</td></tr>
+    <tr><td>/level-bids</td><td>POST</td><td>Compare and normalize vendor bids</td></tr>
+    <tr><td>/check-submittal</td><td>POST</td><td>Check submittal against spec requirements</td></tr>
+    <tr><td>/assess-delivery-risk</td><td>POST</td><td>Rules-based delivery schedule screening</td></tr>
+    <tr><td>/review-package</td><td>POST</td><td>Full package review (all 3 agents)</td></tr>
+    <tr><td>/jobs/{job_id}</td><td>GET</td><td>Get job status</td></tr>
+    <tr><td>/jobs/{job_id}/events</td><td>GET</td><td>Get audit event log</td></tr>
+    <tr><td>/results/{job_id}</td><td>GET</td><td>Get review results</td></tr>
+    <tr><td>/register-source</td><td>POST</td><td>Register a document source</td></tr>
+  </table>
+
+  <div class="try">
+    <h3>Quick start — load demo data then run a full review:</h3>
+    <code>curl -X POST http://localhost:8000/load-demo-data/demo_job</code>
+    <code style="margin-top:8px">curl -X POST http://localhost:8000/review-package -H "Content-Type: application/json" -d "{\"job_id\":\"demo_job\",\"goal\":\"Review 480V switchgear\",\"source_ids\":[\"spec_01\",\"bid_a\",\"bid_b\",\"bid_c\",\"submittal_a\",\"po_log\",\"schedule_01\"]}"</code>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(html)
+
+
 def _json(data: Any, status: int = 200) -> JSONResponse:
     if hasattr(data, "model_dump"):
         body = data.model_dump(mode="json")
@@ -239,6 +289,7 @@ routes = [
     Route("/level-bids", level_bids, methods=["POST"]),
     Route("/check-submittal", check_submittal, methods=["POST"]),
     Route("/assess-delivery-risk", assess_delivery_risk, methods=["POST"]),
+    Route("/", homepage, methods=["GET"]),
     Route("/review-package", review_package, methods=["POST"]),
     Route("/jobs/{job_id}", get_job_status, methods=["GET"]),
     Route("/jobs/{job_id}/events", get_job_events, methods=["GET"]),
