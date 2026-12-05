@@ -248,6 +248,13 @@ routes = [
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    print("\n" + "=" * 55)
+    print("  Grid-P — Multi-Agent Procurement Review Platform")
+    print("=" * 55)
+    print("  API ready at:  http://localhost:8000")
+    print("  Health check:  http://localhost:8000/health")
+    print("  Load demo:     POST http://localhost:8000/load-demo-data/demo_job")
+    print("=" * 55 + "\n")
     yield
 
 app = Starlette(

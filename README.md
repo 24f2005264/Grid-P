@@ -67,7 +67,7 @@ cp .env.example .env
 # edit .env: add OPENAI_API_KEY if desired
 
 # 3. Run the API
-uvicorn grid_p.api:app --reload --port 8000
+python -m uvicorn src.procuregrid.api:app --host 127.0.0.1 --port 8000
 
 # 4. Run the demo
 python scripts/demo.py
