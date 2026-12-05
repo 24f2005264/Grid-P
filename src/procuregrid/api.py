@@ -24,11 +24,13 @@ from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, Field
+from contextlib import asynccontextmanager
 from starlette.applications import Starlette
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
+from starlette.middleware import Middleware
 
 from .schemas import (
     BidLevelResult,
@@ -243,15 +245,15 @@ routes = [
     Route("/results/{job_id}", get_results, methods=["GET"]),
 ]
 
-from starlette.middleware import Middleware
-
-async def startup():
+@asynccontextmanager
+async def lifespan(app):
     init_db()
+    yield
 
 app = Starlette(
     routes=routes,
     middleware=[
         Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
     ],
+    lifespan=lifespan,
 )
-app.router.on_startup.append(startup)
