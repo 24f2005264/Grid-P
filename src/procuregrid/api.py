@@ -243,6 +243,15 @@ routes = [
     Route("/results/{job_id}", get_results, methods=["GET"]),
 ]
 
-app = Starlette(routes=routes, on_startup=[init_db])
-app.add_middleware(CORSMiddleware, allow_origins=["*"],
-                   allow_methods=["*"], allow_headers=["*"])
+from starlette.middleware import Middleware
+
+async def startup():
+    init_db()
+
+app = Starlette(
+    routes=routes,
+    middleware=[
+        Middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+    ],
+)
+app.router.on_startup.append(startup)
