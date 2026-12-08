@@ -1,0 +1,35 @@
+PROJECT SCHEDULE — PROJECT ALPHA — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Project: Project Alpha — Data Center Build
+Package Focus: 480V Switchgear (PA-SWG-001)
+
+KEY DATES
+
+Required on-site date: 2027-03-15
+  (Critical path — switchgear energization required for commissioning sequence)
+
+Schedule float for switchgear delivery: 7 days
+  (Minimal float — any delay directly impacts electrical commissioning start)
+
+RELEVANT MILESTONES
+
+| ID   | Activity                              | Planned Start  | Planned Finish |
+|------|---------------------------------------|----------------|----------------|
+| M-01 | Electrical room structural complete   | 2027-01-15     | 2027-02-01     |
+| M-02 | Switchgear pad ready                  | 2027-02-15     | 2027-02-28     |
+| M-03 | Switchgear delivery                   | 2027-03-01     | 2027-03-15     |
+| M-04 | Switchgear installation complete      | 2027-03-15     | 2027-03-31     |
+| M-05 | Switchgear energization               | 2027-04-01     | 2027-04-07     |
+| M-06 | Critical power commissioning start    | 2027-04-07     | 2027-05-15     |
+
+SCHEDULE NOTES
+- Float for M-03 Switchgear delivery is 7 days only.
+- Delay in switchgear delivery will delay M-04 through M-06 on a 1:1 basis.
+- Project completion date: 2027-06-01. Any delay to M-05 jeopardizes this date.
+
+DEPENDENCIES
+- Switchgear delivery (M-03) depends on:
+  (a) PO award by 2026-12-10
+  (b) Submittal approval (date TBD — see PO log)
+  (c) Vendor lead time commencing from trigger event

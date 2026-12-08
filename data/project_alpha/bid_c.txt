@@ -1,0 +1,37 @@
+VENDOR QUOTATION — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Vendor: Cedar Gridworks (FICTIONAL)
+Date: 2026-11-15
+Reference: CGW-Q2026-1142
+Project: Project Alpha
+
+EQUIPMENT
+480V Metal-Clad Switchgear, 4000A / 65kA / 480V
+Model: CGW-MCS-4K65
+
+LUMP SUM PRICE: $329,000 USD
+Commissioning: Included (2 days)
+Freight: Included (delivery to job site)
+Sales tax: Not included
+
+LEAD TIME
+32 weeks after approved submittal
+
+NOTE: Lead time clock starts upon receipt of stamped approved shop drawings from Engineer.
+No production slot is reserved until submittal approval is received.
+
+PAYMENT TERMS
+35% with PO, 55% at factory release, 10% 30 days after delivery.
+
+WARRANTY
+18 months from shipment.
+
+ASSUMPTIONS
+Pricing based on Project Alpha Spec Rev 2.
+Any RFI responses that modify scope will be subject to price adjustment.
+No bid bond or performance bond included; available upon request.
+
+EXCEPTIONS
+Installation and site work are excluded.
+Permits and inspections by owner.

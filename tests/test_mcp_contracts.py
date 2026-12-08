@@ -4,7 +4,7 @@ MCP contract tests — verify tools return valid structured output.
 import json
 import pytest
 from datetime import date
-from procuregrid.mcp_server import _dispatch_tool
+from procuregrid.mcp_server import dispatch as _dispatch_tool
 from procuregrid.state_store import init_db, upsert_job
 from procuregrid.data_loader import SYNTHETIC_SOURCES
 
@@ -12,12 +12,7 @@ from procuregrid.data_loader import SYNTHETIC_SOURCES
 @pytest.fixture(autouse=True)
 def load_demo():
     init_db()
-    job_id = "mcp_test_job"
-    upsert_job(job_id=job_id, goal="MCP test",
-               project={"name": "Project Alpha", "package": "480V Switchgear", "currency": "USD"},
-               status="pending",
-               source_ids=[s["source_id"] for s in SYNTHETIC_SOURCES])
-    _dispatch_tool("load_demo_data", {"job_id": job_id})
+    _dispatch_tool("load_demo_data", {"job_id": "mcp_test_job"})
     yield
 
 

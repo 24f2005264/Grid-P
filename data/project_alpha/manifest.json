@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "Project Alpha",
+    "package": "480V Switchgear Procurement",
+    "currency": "USD",
+    "required_on_site_date": "2025-10-15",
+    "description": "FICTIONAL demo dataset — all vendor names, prices, dates, and specifications are synthetic and for evaluation purposes only."
+  },
+  "sources": [
+    {
+      "source_id": "spec_01",
+      "type": "specification",
+      "file": "spec_01.txt",
+      "description": "Technical specification: 480V switchgear section (FICTIONAL)"
+    },
+    {
+      "source_id": "bid_a",
+      "type": "bid",
+      "file": "bid_a.txt",
+      "description": "Quotation from Northstar Electrical Systems (FICTIONAL) — lowest stated price, excludes commissioning & freight"
+    },
+    {
+      "source_id": "bid_b",
+      "type": "bid",
+      "file": "bid_b.txt",
+      "description": "Quotation from Apex Power Equipment (FICTIONAL) — most complete scope"
+    },
+    {
+      "source_id": "bid_c",
+      "type": "bid",
+      "file": "bid_c.txt",
+      "description": "Quotation from Cedar Gridworks (FICTIONAL) — conditional lead time, needs clarification"
+    },
+    {
+      "source_id": "submittal_a",
+      "type": "submittal",
+      "file": "submittal_a.txt",
+      "description": "Shop drawing submittal from Northstar Electrical Systems (FICTIONAL)"
+    },
+    {
+      "source_id": "po_log",
+      "type": "po_log",
+      "file": "po_log.txt",
+      "description": "Purchase order log and delivery tracking (FICTIONAL)"
+    },
+    {
+      "source_id": "schedule_01",
+      "type": "schedule",
+      "file": "schedule_01.txt",
+      "description": "Project construction schedule (FICTIONAL)"
+    }
+  ]
+}

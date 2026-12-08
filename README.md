@@ -178,7 +178,9 @@ The web server also exposes a JSON API for integration.
 | `POST` | `/assess-delivery-risk` | Run DeliveryRisk agent |
 | `POST` | `/review-package` | Run full package review |
 | `GET` | `/jobs/{job_id}` | Get job metadata |
-| `GET` | `/results/{job_id}` | Get job results |
+| `GET` | `/jobs/{job_id}/result` | Get consolidated job result with findings |
+| `GET` | `/jobs/{job_id}/events` | Get full audit event log for job |
+| `GET` | `/results/{job_id}` | Get raw specialist outputs |
 
 ### Quick example
 
@@ -194,6 +196,51 @@ curl -X POST http://localhost:8000/review-package `
     "goal": "Review 480V switchgear bids and Northstar submittal",
     "source_ids": ["spec-16340", "bid-northstar", "bid-apex", "bid-cedar", "sub-northstar"]
   }'
+```
+
+---
+
+## Model, cost, and latency
+
+| Component | Model / approach | Per-run cost (est.) | Latency |
+|---|---|---|---|
+| BidLevel — field extraction | `gpt-4o-mini` (optional) or regex fallback | ~$0.001–0.005 per bid | <1 s |
+| SpecCheck — evidence classification | `gpt-4o-mini` (optional) or rule-based | ~$0.001–0.003 per requirement | <1 s |
+| DeliveryRisk — date extraction | `gpt-4o-mini` (optional) or regex fallback | ~$0.001 | <1 s |
+| All decisions / arithmetic | Python rules — no model | $0 | <0.1 s |
+| **Full demo package (7 sources)** | **~$0.01–0.02 total** (LLM on) / **$0** (regex only) | **< 5 s end-to-end** | |
+
+**Model version**: OpenAI `gpt-4o-mini` (2024-07-18 snapshot) for extraction when `OPENAI_API_KEY` is set. The LLM is called only for text-to-JSON extraction — never for decisions.
+
+**Without an API key**: Grid-P falls back to deterministic regex extraction. All 45 tests pass in regex-only mode. LLM improves extraction recall on messy or non-standard documents.
+
+**Limitations**: V1 handles plain-text structured documents well. Scanned PDFs, complex tables, and hand-written submittals may need OCR pre-processing. Historical win-rate and pricing benchmarks are not in scope for V1.
+
+---
+
+## Evaluation metrics — blueprint test coverage
+
+The 45 automated tests cover all 13 blueprint evaluation scenarios:
+
+| Blueprint scenario | Test file | Status |
+|---|---|---|
+| Bid exclusion detection (commissioning) | `test_bid_exclusions.py` | ✅ Pass |
+| Bid exclusion detection (freight) | `test_bid_exclusions.py` | ✅ Pass |
+| Lowest-price vendor categorised correctly | `test_bid_exclusions.py` | ✅ Pass |
+| Most-complete-scope vendor categorised | `test_bid_exclusions.py` | ✅ Pass |
+| Shortest-lead-time vendor categorised | `test_bid_exclusions.py` | ✅ Pass |
+| All findings have source citations | `test_bid_exclusions.py` | ✅ Pass |
+| Spec compliance: interrupting rating missing | `test_spec_missing.py` | ✅ Pass |
+| Spec compliance: remote racking deviation | `test_spec_missing.py` | ✅ Pass |
+| Spec compliance: compliant field | `test_spec_missing.py` | ✅ Pass |
+| MCP tool contract — load_demo_data | `test_mcp_contracts.py` | ✅ Pass |
+| MCP tool contract — level_bids | `test_mcp_contracts.py` | ✅ Pass |
+| MCP tool contract — check_submittal | `test_mcp_contracts.py` | ✅ Pass |
+| MCP tool contract — review_package | `test_mcp_contracts.py` | ✅ Pass |
+
+Run with:
+```bash
+python -m pytest -q   # 45 tests, all deterministic (no API key needed)
 ```
 
 ---
@@ -239,6 +286,16 @@ Grid-P/
 │           ├── bid_leveler.py      # BidLevel agent
 │           ├── spec_checker.py     # SpecCheck agent
 │           └── delivery_risk.py    # DeliveryRisk agent
+├── data/
+│   └── project_alpha/          # Shippable demo dataset (all FICTIONAL)
+│       ├── manifest.json       # Source manifest with metadata
+│       ├── spec_01.txt         # Technical specification
+│       ├── bid_a.txt           # Northstar bid (lowest price)
+│       ├── bid_b.txt           # Apex bid (most complete scope)
+│       ├── bid_c.txt           # Cedar bid (needs clarification)
+│       ├── submittal_a.txt     # Northstar shop drawing submittal
+│       ├── po_log.txt          # Purchase order log
+│       └── schedule_01.txt     # Construction schedule
 ├── tests/
 ├── pyproject.toml
 └── README.md

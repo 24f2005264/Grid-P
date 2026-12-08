@@ -1,0 +1,46 @@
+VENDOR QUOTATION — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Vendor: Apex Power Equipment (FICTIONAL)
+Date: 2026-11-12
+Reference: APE-2026-PA-SWG-02
+Project: Project Alpha — 480V Metal-Clad Switchgear
+
+EQUIPMENT DESCRIPTION
+480V Metal-Clad Switchgear lineup, one (1) complete assembly
+Model: APX-MCS-4000
+Rating: 4000A continuous / 65kA symmetrical interrupting / 480V / 3-phase / 60 Hz
+Standards compliance: IEEE C37.20.1, UL 1558 Listed, NEMA SG-5
+
+TOTAL LUMP SUM PRICE
+Base Equipment: $348,500 USD
+Freight to job site (Project Alpha, Chicago IL): Included
+Factory Acceptance Testing (FAT): Included
+Commissioning and startup support (3 days on-site): Included
+Spare parts kit (per specification): $4,200 USD additional
+TOTAL (excluding spare parts): $348,500 USD
+
+TAXES
+Sales tax not included; subject to applicable state and local tax.
+
+DELIVERY
+Lead time: 36 weeks from receipt of approved submittal
+Shipping: FOB job site, Chicago IL (freight included)
+
+PAYMENT TERMS
+Net 45 days. Milestone billing:
+  25% with purchase order
+  50% at release for fabrication
+  20% at shipment
+  5% at commissioning sign-off
+
+WARRANTY
+24 months from date of commissioning OR 30 months from shipment, whichever is earlier.
+
+QUOTE VALIDITY
+This quotation is valid for 90 days from issue date (expires 2027-02-10).
+
+QUALIFICATIONS AND ASSUMPTIONS
+Pricing is based on Project Alpha Specification Section 16340 Rev 2.
+Commissioning is based on 3 days with two-person crew. Additional days billed at $2,800/day.
+Witness testing available; travel expenses billed at cost.

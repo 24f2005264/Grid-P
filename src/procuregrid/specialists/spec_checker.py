@@ -175,13 +175,34 @@ def _llm_classify_evidence(
     if evidence is None:
         return SpecStatus.missing, 1.0, "No evidence found in submittal."
 
+    # Check for explicit DEVIATION marker in evidence (must precede compliant check)
+    # Submittals sometimes include the keyword but flag it as a deviation
+    if re.search(r"\bDEVIATION\b|\bEXCEPTION\b|\bnot standard\b|\boptional.{0,30}not standard\b", evidence, re.IGNORECASE):
+        return SpecStatus.deviation, 0.92, "Explicit deviation or 'not standard' flag found in evidence."
+
     # Try deterministic first
     if _values_match(requirement, evidence):
         return SpecStatus.compliant, 0.9, "Value matched deterministically."
 
+    # Check for "not shown/provided/specified/given" → data is absent → missing
+    # Must run BEFORE deviation check because "not shown" contains "not"
+    not_shown_pats = [
+        r"\bnot\s+shown\b",
+        r"\bnot\s+provided\b",
+        r"\bnot\s+specified\b",
+        r"\bnot\s+given\b",
+        r"\bnot\s+listed\b",
+        r"\bnot\s+included\b",
+        r"\bsee\s+catalog\b",    # common submittal cop-out
+        r"\bsee\s+cut\s*sheet\b",
+    ]
+    if any(re.search(p, evidence, re.IGNORECASE) for p in not_shown_pats):
+        return SpecStatus.missing, 0.9, "Evidence explicitly states data is absent."
+
     # Check for explicit deviation markers
-    deviation_markers = ["not", "does not", "cannot", "n/a", "na", "deviates", "exception"]
-    if any(m in evidence.lower() for m in deviation_markers):
+    # Use whole-word matching to avoid "not" matching inside words like "note", "annotated"
+    deviation_markers = [r"\bdoes not\b", r"\bcannot\b", r"\bn/a\b", r"\bna\b", r"\bdeviates\b", r"\bexception\b"]
+    if any(re.search(m, evidence, re.IGNORECASE) for m in deviation_markers):
         return SpecStatus.deviation, 0.85, "Deviation markers found in evidence."
 
     # Unclear — use LLM to resolve

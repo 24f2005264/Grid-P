@@ -67,7 +67,10 @@ def _extract_offer_deterministic(source_id: str, content: str) -> dict[str, Any]
     for pat in [r"(?:Vendor|Submitted by|From):\s*(.+)", r"^([A-Z][A-Za-z ]+(?:Systems|Equipment|Gridworks|Electric|Power)[^\n]*)"]:
         m = re.search(pat, content, re.MULTILINE)
         if m:
-            result["vendor_name"] = m.group(1).strip()
+            # Strip any "(FICTIONAL)" or similar parenthetical labels used in demo data
+            name = m.group(1).strip()
+            name = re.sub(r"\s*\(FICTIONAL\)\s*$", "", name, flags=re.IGNORECASE).strip()
+            result["vendor_name"] = name
             break
 
     # Price
@@ -118,8 +121,17 @@ def _extract_offer_deterministic(source_id: str, content: str) -> dict[str, Any]
     if assumptions_text:
         result["_assumptions_text"] = assumptions_text
 
-    # Freight
-    if re.search(r"freight\s*(?:by others|excluded|not included)", content, re.IGNORECASE):
+    # Freight — match patterns like:
+    #   "Freight: By others — not included"
+    #   "Freight excluded"
+    #   "freight not included"
+    #   "Freight: By others"
+    if re.search(
+        r"freight[:\s]+(?:by others|excluded|not included)"
+        r"|freight.*?(?:excluded|not included)"
+        r"|freight\s*[-–—]\s*(?:by others|excluded|not included)",
+        content, re.IGNORECASE
+    ):
         result["freight"] = None  # explicitly excluded
         result["_freight_excluded"] = True
     else:
@@ -207,10 +219,15 @@ def _generate_findings(offers: list[VendorOffer], source_ids: list[str]) -> list
                     recommended_follow_up="Obtain commissioning cost from this vendor or confirm it is covered elsewhere.",
                 ))
 
-    # Rule 2: Flag missing freight
+    # Rule 2: Flag missing freight — scan content with updated pattern
+    _FREIGHT_EXCL_PAT = re.compile(
+        r"freight[:\s]+(?:by others|excluded|not included)"
+        r"|freight.*?(?:excluded|not included)",
+        re.IGNORECASE,
+    )
     for offer in offers:
         src_content = get_content(offer.source_id) or ""
-        if re.search(r"freight\s*(?:by others|excluded|not included)", src_content, re.IGNORECASE):
+        if _FREIGHT_EXCL_PAT.search(src_content):
             cit = offer.field_citations.get("freight") or offer.field_citations.get("vendor_name")
             if cit:
                 findings.append(Finding(

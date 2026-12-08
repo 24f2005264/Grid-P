@@ -251,6 +251,7 @@ def run_package_review(request: ReviewPackageRequest) -> PackageReport:
                 bid_source_ids=routing["bid_leveler"],
                 po_log_source_ids=routing["delivery_risk"],
                 schedule_source_ids=routing["delivery_risk"],
+                bid_level_result=bid_result,  # pass already-parsed lead-time facts
             )
             errors = validate_agent_output(delivery_result)
             if errors:

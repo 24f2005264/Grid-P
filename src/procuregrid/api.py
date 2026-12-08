@@ -539,7 +539,14 @@ async function runPkg() {
 }
 
 function renderPackage(r) {
-  const resultColor = { approved: '#4ade80', needs_clarification: '#fbbf24', rejected: '#f87171' };
+  const resultColor = {
+    ready_for_review: '#4ade80',
+    needs_clarification: '#fbbf24',
+    blocked: '#f87171',
+    // legacy aliases kept for backward compatibility
+    approved: '#4ade80',
+    rejected: '#f87171'
+  };
   const col = resultColor[r.overall_result] || '#94a3b8';
   const conflicts = (r.conflicts || []).map(c => `
     <div class="conflict-box">
@@ -560,7 +567,11 @@ function renderPackage(r) {
       <div class="stat"><div class="val" style="color:#f87171">${(r.conflicts||[]).length}</div><div class="lbl">Conflicts</div></div>
       <div class="stat"><div class="val">${(r.unresolved_questions||[]).length}</div><div class="lbl">Open Questions</div></div>
     </div>
-    <div class="alert alert-warn">⚠️ Human decision required. Grid-P never makes award decisions automatically.</div>
+    ${r.requires_human_review
+      ? `<div class="alert" style="background:#7f1d1d;border:2px solid #ef4444;color:#fca5a5;padding:14px;border-radius:8px;margin:10px 0;font-weight:600;font-size:15px">
+           🚨 HUMAN REVIEW REQUIRED — ${r.review_reason || 'One or more findings require engineer sign-off before this package is complete.'}
+         </div>`
+      : `<div class="alert alert-warn">⚠️ Grid-P never makes award decisions automatically — human decision required before award.</div>`}
     ${conflicts ? `<div class="section-title">Conflicts Detected</div>${conflicts}` : ''}
     ${qs ? `<div class="section-title">Unresolved Questions</div><ul style="padding-left:18px">${qs}</ul>` : ''}
     <div class="section-title">All Findings</div>${findings(allFindings)}`;
@@ -912,6 +923,66 @@ async def get_results(request: Request) -> JSONResponse:
     return _json({"job_id": job_id, "specialist_results": results})
 
 
+async def get_job_result(request: Request) -> JSONResponse:
+    """
+    GET /jobs/{job_id}/result
+    Returns the consolidated procurement package result for a completed job.
+    Aggregates specialist outputs into an overall verdict with findings and review flag.
+    Blueprint requirement: machine-readable final result per job.
+    """
+    job_id = request.path_params["job_id"]
+    job = get_job(job_id)
+    if not job:
+        return _err(f"Job '{job_id}' not found.", 404)
+
+    with _connect() as conn:
+        rows = conn.execute(
+            "SELECT specialist, output_json, status FROM steps WHERE job_id = ?", (job_id,)
+        ).fetchall()
+        findings_rows = conn.execute(
+            "SELECT * FROM findings WHERE job_id = ?", (job_id,)
+        ).fetchall()
+
+    specialist_results: dict[str, Any] = {}
+    for row in rows:
+        if row["output_json"] and row["status"] == "completed":
+            specialist_results[row["specialist"]] = json.loads(row["output_json"])
+
+    if not specialist_results:
+        return _err(f"No completed specialist results for job '{job_id}' yet.", 404)
+
+    # Aggregate findings across all specialists
+    all_findings = [dict(r) for r in findings_rows]
+    high_findings = [f for f in all_findings if f.get("severity") == "high"]
+    requires_review = any(
+        r.get("requires_human_review", False)
+        for r in specialist_results.values()
+    )
+
+    # Determine overall result using same logic as review_package specialist
+    # (or fall back to aggregating severity)
+    overall_result = job.get("overall_result")
+    if not overall_result:
+        if high_findings:
+            overall_result = "needs_clarification"
+        elif requires_review:
+            overall_result = "needs_clarification"
+        else:
+            overall_result = "ready_for_review"
+
+    return _json({
+        "job_id": job_id,
+        "goal": job.get("goal"),
+        "overall_result": overall_result,
+        "requires_human_review": requires_review,
+        "finding_count": len(all_findings),
+        "high_severity_findings": len(high_findings),
+        "findings": all_findings,
+        "specialist_results": specialist_results,
+        "schema_version": "1.0",
+    })
+
+
 # ---------------------------------------------------------------------------
 # App
 # ---------------------------------------------------------------------------
@@ -928,6 +999,7 @@ routes = [
     Route("/review-package", review_package, methods=["POST"]),
     Route("/jobs/{job_id}", get_job_status, methods=["GET"]),
     Route("/jobs/{job_id}/events", get_job_events, methods=["GET"]),
+    Route("/jobs/{job_id}/result", get_job_result, methods=["GET"]),
     Route("/results/{job_id}", get_results, methods=["GET"]),
 ]
 

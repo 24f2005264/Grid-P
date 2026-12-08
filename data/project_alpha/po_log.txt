@@ -1,0 +1,34 @@
+PROCUREMENT LOG — PROJECT ALPHA — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Package: 480V Metal-Clad Switchgear
+Package ID: PA-SWG-001
+
+PROCUREMENT MILESTONES
+
+| Milestone                      | Planned Date   | Actual Date    | Status   |
+|-------------------------------|----------------|----------------|----------|
+| RFQ issued to vendors          | 2026-10-15     | 2026-10-16     | COMPLETE |
+| Bids received                  | 2026-11-15     | 2026-11-15     | COMPLETE |
+| Bid leveling complete          | 2026-11-30     | —              | PENDING  |
+| PO award / issue               | 2026-12-10     | —              | PENDING  |
+| Submittal issued by vendor     | 2027-01-10     | —              | PENDING  |
+| Submittal approval by Engineer | —              | —              | NOT SCHEDULED |
+| ** NOTE: Submittal approval date has not been scheduled. **
+| ** This is a critical dependency for vendors with conditional lead times. **
+| Production release             | TBD            | —              | PENDING  |
+| Delivery to site               | 2027-03-01     | —              | PENDING  |
+| Required on-site date          | 2027-03-15     | —              | REQUIRED |
+
+VENDOR STATUS
+- Northstar Electrical Systems: Bid received. Submittal not yet requested.
+- Apex Power Equipment: Bid received. Submittal not yet requested.
+- Cedar Gridworks: Bid received. Submittal not yet requested.
+
+OPEN ITEMS
+1. Submittal approval date not set — blocks Cedar Gridworks lead time calculation.
+2. Freight cost confirmation needed from Northstar Electrical Systems.
+3. Award decision pending bid leveling review.
+
+PO NUMBER: Not yet issued
+Buyer: Project Alpha Procurement (FICTIONAL)

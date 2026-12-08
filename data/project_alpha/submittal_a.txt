@@ -1,0 +1,51 @@
+PRODUCT SUBMITTAL — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Submitting Vendor: Northstar Electrical Systems (FICTIONAL)
+Project: Project Alpha
+Package: 480V Metal-Clad Switchgear
+
+PRODUCT IDENTIFICATION
+Manufacturer: Northstar Electrical Systems (FICTIONAL)
+Model No: NES480A1-X
+Description: 480V Metal-Clad Switchgear, Indoor, Free-Standing
+
+NOTE: Model number NES480A1-X supersedes NES-480-A1 referenced in quotation.
+Both designations refer to the same product family. Contact vendor for clarification.
+
+ELECTRICAL DATA
+Operating Voltage: 480V AC, 3-phase, 60 Hz
+Main Bus Rating: 4000A continuous
+Bus Bracing: 65kA symmetrical (per IEEE C37.20.1)
+Interrupting Rating: [NOT SHOWN — see factory test report]
+  ** Interrupting capacity documentation not included in this submittal.
+  ** Factory test report will be provided 4 weeks prior to shipment.
+
+STANDARDS COMPLIANCE
+IEEE C37.20.1: Compliant
+UL 1558: Listed (UL file number to be provided)
+NEMA SG-5: Compliant
+Operating temperature: 0°C to 40°C
+
+PHYSICAL DATA
+Configuration: Indoor, free-standing, metal-clad
+Finish: ANSI 61 gray powder coat
+Enclosure: NEMA 1
+
+BREAKERS
+Type: Draw-out, electrically operated
+Arc flash mitigation: Remote racking — available as factory option (not standard)
+  ** DEVIATION: Remote racking is optional, not standard. Additional cost applies.
+  ** Confirm inclusion with purchase order.
+
+WARRANTY
+18 months from date of shipment (matches specification requirement).
+
+DOCUMENTATION
+O&M manual: Provided at shipment
+As-built drawings: 60 days after shipment
+BOM: Provided at submittal
+
+TESTING
+Factory Acceptance Testing (FAT): Standard. Test report provided 4 weeks prior to shipment.
+Witness testing: Available upon 2-week notice.

@@ -556,6 +556,110 @@ if MCP_AVAILABLE:
 
 
 # ---------------------------------------------------------------------------
+# Synchronous dispatch  (used by tests, CLI, and REST API)
+# ---------------------------------------------------------------------------
+
+
+def dispatch(name: str, args: dict[str, Any]) -> Any:
+    """
+    Synchronous tool dispatcher — same logic as the MCP tool functions.
+
+    Routes a tool call by name to the appropriate specialist.  Used by the
+    test suite, the REST API, and the demo script so that the core logic
+    can be exercised without an MCP client.
+
+    Parameters
+    ----------
+    name:
+        Tool name, e.g. ``"level_bids"``.
+    args:
+        Arguments dict (same keys as the MCP tool parameters).
+
+    Returns
+    -------
+    Any
+        Pydantic model or plain dict — the raw result before JSON serialisation.
+
+    Raises
+    ------
+    ValueError
+        For unknown tool names or unregistered source IDs.
+    """
+    init_db()
+
+    if name == "load_demo_data":
+        job_id: str = args.get("job_id", "demo_job")
+        upsert_job(
+            job_id=job_id,
+            goal="Demo load — Project Alpha 480V Switchgear",
+            project={"name": "Project Alpha", "package": "480V Metal-Clad Switchgear", "currency": "USD"},
+            status="pending",
+            source_ids=[s["source_id"] for s in SYNTHETIC_SOURCES],
+        )
+        records = load_project_alpha_sources(job_id)
+        return {
+            "loaded": len(records),
+            "source_ids": [r.source_id for r in records],
+            "note": "ALL data is synthetic / fictional — for demonstration only.",
+        }
+
+    elif name == "level_bids":
+        bid_ids: list[str] = args.get("bid_source_ids", [])
+        _assert_sources_registered(bid_ids)
+        return run_bid_level(
+            bid_source_ids=bid_ids,
+            scope_source_id=args.get("scope_source_id"),
+            assumptions=args.get("assumptions", ""),
+        )
+
+    elif name == "check_submittal":
+        spec_sid: str = args["spec_source_id"]
+        sub_sids: list[str] = args.get("submittal_source_ids", [])
+        _assert_sources_registered([spec_sid] + sub_sids)
+        return run_spec_check(spec_source_id=spec_sid, submittal_source_ids=sub_sids)
+
+    elif name == "assess_delivery_risk":
+        ros_str: str | None = args.get("required_on_site_date")
+        return run_delivery_risk(
+            required_on_site_date=date.fromisoformat(ros_str) if ros_str else None,
+            bid_source_ids=args.get("bid_source_ids", []),
+            po_log_source_ids=args.get("po_log_source_ids", []),
+            schedule_source_ids=args.get("schedule_source_ids", []),
+        )
+
+    elif name == "review_package":
+        job_id = args.get("job_id", f"pkg_{id(args)}")
+        source_ids: list[str] = args.get("source_ids", [])
+        demo_ids = {s["source_id"] for s in SYNTHETIC_SOURCES}
+        if set(source_ids).issubset(demo_ids):
+            if any(get_content(sid) is None for sid in source_ids):
+                load_project_alpha_sources(job_id)
+        ros_str = args.get("required_on_site_date")
+        request = ReviewPackageRequest(
+            job_id=job_id,
+            goal=args.get("goal", "Package review"),
+            project=ProjectInfo(
+                name=args.get("project_name", "Project Alpha"),
+                package=args.get("package_name", "480V Switchgear"),
+                required_on_site_date=date.fromisoformat(ros_str) if ros_str else None,
+            ),
+            source_ids=source_ids,
+        )
+        return run_package_review(request)
+
+    elif name == "get_job_status":
+        job = get_job(args["job_id"])
+        if job is None:
+            return {"error": f"Job '{args['job_id']}' not found."}
+        return job
+
+    else:
+        valid = ["load_demo_data", "level_bids", "check_submittal",
+                 "assess_delivery_risk", "review_package", "get_job_status"]
+        raise ValueError(f"Unknown tool: '{name}'. Valid tools are: {valid}")
+
+
+# ---------------------------------------------------------------------------
 # Entry point — stdio MCP server
 # ---------------------------------------------------------------------------
 

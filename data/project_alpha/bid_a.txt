@@ -1,0 +1,47 @@
+VENDOR QUOTATION — SYNTHETIC DEMO DOCUMENT
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+Vendor: Northstar Electrical Systems (FICTIONAL)
+Date: 2026-11-10
+Reference: NES-Q2026-480-001
+Project: Project Alpha — 480V Switchgear Package
+
+EQUIPMENT DESCRIPTION
+480V Metal-Clad Switchgear, one (1) lineup
+Model: NES-480-A1
+Rating: 4000A / 65kA / 480V / 3Ph / 60Hz
+Standards: IEEE C37.20.1, UL 1558, NEMA SG-5
+
+PRICING
+Base Price: $312,000 USD
+Taxes: Not included (purchaser's responsibility)
+Freight: By others — not included in this offer
+
+DELIVERY
+Lead time: 28 weeks from receipt of purchase order (PO)
+Shipment terms: EXW Manufacturer's facility, Houston TX
+
+PAYMENT TERMS
+Net 30 days from invoice date
+30% with PO, 60% at shipment, 10% at startup
+
+WARRANTY
+18 months from date of shipment
+
+QUOTE VALIDITY
+Valid for 60 days from date of this quotation (expires 2027-01-09)
+
+EXCEPTIONS AND EXCLUSIONS
+- Commissioning by others — not included in this offer
+- Freight and delivery to site by others
+- Sales tax not included
+- Permit fees not included
+- Startup services not included
+
+ALTERNATES
+- Alternate 1: Add startup support — ADD $14,500
+- Alternate 2: Add freight to job site — ADD $8,200
+
+QUALIFICATIONS
+Pricing based on project specification Section 16340 Rev 2.
+Unit pricing only; installation scope excluded.

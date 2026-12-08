@@ -1,0 +1,47 @@
+PROJECT ALPHA — SYNTHETIC DEMO DOCUMENT
+Section 16340: 480V Metal-Clad Switchgear
+[SYNTHETIC DATA — FOR DEMONSTRATION ONLY]
+
+1. SCOPE
+Furnish and deliver one (1) 480V Metal-Clad Switchgear lineup as specified herein.
+
+2. APPLICABLE STANDARDS
+- IEEE C37.20.1 Metal-Clad Switchgear standard shall apply.
+- UL 1558 listed and labeled.
+- NEMA SG-5 compliant.
+
+3. ELECTRICAL REQUIREMENTS
+The switchgear shall meet the following minimum ratings:
+- Main bus: 4000A continuous current rating.
+- Short circuit interrupting rating: 65kA symmetrical at 480V.
+- Voltage rating: 480V / 3-phase / 60Hz.
+- Bus bracing: 65kA symmetrical minimum.
+- Operating voltage: 480V AC nominal.
+
+4. PHYSICAL REQUIREMENTS
+- Enclosure type: Indoor, free-standing, metal-clad.
+- Degree of protection: NEMA 1 minimum.
+- Operating temperature: 0°C to 40°C ambient.
+- Finish: ANSI 61 gray powder coat.
+
+5. BREAKER REQUIREMENTS
+- Main breaker: Draw-out type, electrically operated.
+- Feeder breakers: 100% rated, draw-out type.
+- Arc flash mitigation: Remote racking capability required.
+
+6. TESTING
+- Factory acceptance testing (FAT) required at manufacturer's facility.
+- Witness testing available at owner's request.
+- Test report required prior to shipment.
+
+7. DOCUMENTATION
+- As-built drawings within 60 days of shipment.
+- Operation and maintenance (O&M) manual required.
+- Bill of materials (BOM) required.
+
+8. WARRANTY
+- Minimum 18 months from date of shipment or 12 months from commissioning, whichever is longer.
+
+9. DELIVERY
+- Vendor to state lead time in weeks from receipt of purchase order (PO) or approved submittal.
+- Required on-site date: 2027-03-15.

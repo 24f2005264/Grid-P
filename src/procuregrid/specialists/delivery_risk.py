@@ -18,6 +18,7 @@ from ..evidence import locator_for_match, make_citation, search_content
 from ..llm_client import extract_json, find_weeks
 from ..schemas import (
     AgentStatus,
+    BidLevelResult,
     Citation,
     DateFact,
     DeliveryRiskResult,
@@ -172,9 +173,12 @@ def run_delivery_risk(
     bid_source_ids: list[str],
     po_log_source_ids: list[str],
     schedule_source_ids: list[str],
+    bid_level_result: "BidLevelResult | None" = None,
 ) -> DeliveryRiskResult:
     """
     Run DeliveryRisk analysis. All inputs must be source_ids.
+    If bid_level_result is provided, its already-parsed lead-time facts are used
+    instead of re-extracting from bid documents (improves accuracy and speed).
     """
     all_source_ids = bid_source_ids + po_log_source_ids + schedule_source_ids
     date_facts: list[DateFact] = []
@@ -189,7 +193,29 @@ def run_delivery_risk(
     po_date: date | None = None
     submittal_approval_date: date | None = None
 
-    # From bid documents
+    # Seed lead-time from BidLevel output when available (avoids double-parsing)
+    if bid_level_result is not None:
+        for finding in bid_level_result.findings:
+            if finding.type == "lead_time_risk" and finding.citations:
+                # Extract weeks from the finding claim, e.g. "has the longest quoted lead time (36 weeks)"
+                m = re.search(r"(\d+)\s*weeks?", finding.claim)
+                if m and lead_time_weeks is None:
+                    lead_time_weeks = int(m.group(1))
+                    lead_time_citation = finding.citations[0]
+            elif finding.type == "conditional_lead_time" and finding.citations:
+                lead_time_conditional = True
+                m = re.search(r"(\d+)\s*weeks?", finding.claim)
+                if m and lead_time_weeks is None:
+                    lead_time_weeks = int(m.group(1))
+                    lead_time_citation = finding.citations[0]
+        # Also harvest from vendor_questions and facts lists on the bid result
+        if hasattr(bid_level_result, "facts"):
+            for fact in (bid_level_result.facts or []):
+                if hasattr(fact, "fact_type") and "lead_time" in str(fact.fact_type):
+                    if hasattr(fact, "numeric_value") and fact.numeric_value and lead_time_weeks is None:
+                        lead_time_weeks = int(fact.numeric_value)
+
+    # From bid documents (re-parse only if BidLevel didn't supply lead time)
     for sid in bid_source_ids:
         content = get_content(sid)
         if not content:
